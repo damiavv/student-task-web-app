@@ -1,0 +1,180 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-burgundy-50: #fbf1f4;
+  --color-burgundy-100: #f5dce4;
+  --color-burgundy-200: #ebb8c9;
+  --color-burgundy-300: #da8aa6;
+  --color-burgundy-400: #c25a7e;
+  --color-burgundy-500: #a3325a;
+  --color-burgundy-600: #7d193c;
+  --color-burgundy-700: #67142f;
+  --color-burgundy-800: #510f25;
+  --color-burgundy-900: #3a0a1a;
+  --color-cream: #fdf9f5;
+  --color-ink: #2a1a1f;
+  --color-muted: #7a6a6f;
+
+  --font-serif: 'Fraunces Variable', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --shadow-soft: 0 1px 2px rgb(58 10 26 / 0.04), 0 8px 24px -12px rgb(58 10 26 / 0.12);
+  --shadow-lift: 0 2px 4px rgb(58 10 26 / 0.06), 0 18px 40px -16px rgb(58 10 26 / 0.22);
+}
+
+/* Semantic tokens: components use these so light/dark swap in one place.
+   Contrast (WCAG AA) checked for every text/background pair used. */
+@theme inline {
+  --color-page: var(--page);
+  --color-card: var(--card);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-line: var(--line);
+  --color-soft: var(--soft);
+  --color-accent: var(--accent);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-on-primary: var(--on-primary);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-fg: var(--sidebar-fg);
+  --color-sidebar-muted: var(--sidebar-muted);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-bad: var(--bad);
+  --color-bad-soft: var(--bad-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+}
+
+:root {
+  color-scheme: light;
+  --page: #fdf9f5; /* cream */
+  --card: #ffffff;
+  --fg: #2a1a1f; /* ink: 15.8:1 on cream */
+  --fg-muted: #7a6a6f; /* 4.9:1 on cream, 5.1:1 on white */
+  --line: #f5dce4; /* burgundy-100 */
+  --soft: #fbf1f4; /* burgundy-50 */
+  --accent: #7d193c; /* burgundy text: 9.2:1 on burgundy-50 */
+  --primary: #7d193c;
+  --primary-hover: #67142f;
+  --on-primary: #ffffff; /* 10.1:1 */
+  --sidebar: #7d193c;
+  --sidebar-fg: #ffffff;
+  --sidebar-muted: #f5dce4; /* 7.8:1 on burgundy-600 */
+  --ok: #3f6b4e;
+  --ok-soft: #e8f1ea;
+  --bad: #9a3b2e;
+  --bad-soft: #fbeae6;
+  --warn: #7a5512;
+  --warn-soft: #fbf0d9;
+}
+
+.dark {
+  color-scheme: dark;
+  --page: #1a1013;
+  --card: #251619;
+  --fg: #f5ecef; /* 16:1 */
+  --fg-muted: #bca9af; /* 7.8:1 on card */
+  --line: #3d252c;
+  --soft: #331c23;
+  --accent: #da8aa6; /* burgundy-300 text: 7.2:1 — burgundy-400 is under 4.5:1 as text */
+  --primary: #c25a7e; /* burgundy-400 fills */
+  --primary-hover: #da8aa6;
+  --on-primary: #0d0507; /* 4.9:1 on burgundy-400 */
+  --sidebar: #3a0a1a;
+  --sidebar-fg: #f5dce4; /* 13:1 */
+  --sidebar-muted: #da8aa6;
+  --ok: #9ccba9;
+  --ok-soft: #1f2b22;
+  --bad: #f0a596;
+  --bad-soft: #3a1e1a;
+  --warn: #e9c47a;
+  --warn-soft: #352a15;
+}
+
+/* Subject colour tags (auto-assigned per subject). */
+.tag-0 { --tag-bg: #fbf1f4; --tag-fg: #7d193c; }
+.tag-1 { --tag-bg: #f3edf7; --tag-fg: #5b3a73; }
+.tag-2 { --tag-bg: #e6f2f1; --tag-fg: #2f5e5a; }
+.tag-3 { --tag-bg: #fbf0d9; --tag-fg: #7a5512; }
+.tag-4 { --tag-bg: #edf0f4; --tag-fg: #3d4a5c; }
+.tag-5 { --tag-bg: #f6ece8; --tag-fg: #7a4636; }
+.dark .tag-0 { --tag-bg: #331c23; --tag-fg: #ebb8c9; }
+.dark .tag-1 { --tag-bg: #2a2133; --tag-fg: #d3bce6; }
+.dark .tag-2 { --tag-bg: #1b2b2a; --tag-fg: #a8d5cf; }
+.dark .tag-3 { --tag-bg: #352a15; --tag-fg: #e9c47a; }
+.dark .tag-4 { --tag-bg: #222831; --tag-fg: #bac6d6; }
+.dark .tag-5 { --tag-bg: #33231e; --tag-fg: #e5b9a8; }
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-page font-sans text-fg antialiased;
+    font-feature-settings: 'ss01';
+  }
+  h1, h2, h3 {
+    @apply font-serif;
+    font-optical-sizing: auto;
+    letter-spacing: -0.01em;
+  }
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+    border-radius: 0.5rem;
+  }
+  ::selection {
+    background: var(--line);
+    color: var(--fg);
+  }
+  input, select, textarea {
+    font: inherit;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-line bg-card shadow-soft;
+  }
+  .field {
+    @apply block min-h-11 w-full rounded-xl border border-line bg-card px-3.5 py-2.5 text-sm text-fg transition-colors duration-150 placeholder:text-fg-muted hover:border-burgundy-200 focus:border-primary focus:outline-none dark:hover:border-burgundy-800;
+  }
+  .field:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 0;
+  }
+  .field[aria-invalid='true'] {
+    @apply border-bad;
+  }
+  .label {
+    @apply mb-1.5 block text-sm font-semibold text-fg;
+  }
+  .emph {
+    @apply font-serif text-accent italic;
+  }
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes sheet-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes sheet-left { from { transform: translateX(100%); } to { transform: translateX(0); } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.animate-sheet-up { animation: sheet-up 200ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.animate-sheet-left { animation: sheet-left 200ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.animate-fade-in { animation: fade-in 150ms ease-out; }
+.animate-toast-in { animation: toast-in 180ms ease-out; }
