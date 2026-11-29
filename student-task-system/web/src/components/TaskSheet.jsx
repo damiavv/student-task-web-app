@@ -164,7 +164,7 @@ function TaskForm({ task, defaults, onClose }) {
               onClose()
               toast.info('Focus timer started — 25 minutes.')
             }}
-            className="hidden sm:inline-flex"
+            className="max-sm:hidden"
           >
             <Timer className="size-4" aria-hidden /> Focus
           </Button>

@@ -41,17 +41,14 @@ function registerError(err) {
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(undefined) // undefined = still checking
-  const [profile, setProfile] = useState(null)
+  const [profileState, setProfileState] = useState({ uid: null, data: null })
   const ensured = useRef(null)
 
   useEffect(() => onAuthStateChanged(auth, setUser), [])
 
   // Make sure users/{uid} exists (created by a Cloud Function), then listen to it.
   useEffect(() => {
-    if (!user) {
-      setProfile(null)
-      return undefined
-    }
+    if (!user) return undefined
     if (ensured.current !== user.uid) {
       ensured.current = user.uid
       api.ensureProfile({}).catch(() => {})
@@ -59,8 +56,8 @@ export function AuthProvider({ children }) {
     const stop = trackListener(
       onSnapshot(
         doc(db, 'users', user.uid),
-        (snap) => setProfile(snap.exists() ? snap.data() : null),
-        () => setProfile(null),
+        (snap) => setProfileState({ uid: user.uid, data: snap.exists() ? snap.data() : null }),
+        () => setProfileState({ uid: user.uid, data: null }),
       ),
     )
     return stop
@@ -89,7 +86,7 @@ export function AuthProvider({ children }) {
   const logout = useCallback(async () => {
     // Unsubscribe every Firestore listener first, then clear local state and sign out.
     stopAllListeners()
-    setProfile(null)
+    setProfileState({ uid: null, data: null })
     ensured.current = null
     for (const key of ['notifiedTasks']) localStorage.removeItem(key)
     await signOut(auth)
@@ -108,6 +105,9 @@ export function AuthProvider({ children }) {
     await api.ensureProfile({ displayName })
     if (auth.currentUser) await updateProfile(auth.currentUser, { displayName }).catch(() => {})
   }, [])
+
+  // Only ever expose the profile of the user who is signed in right now.
+  const profile = user && profileState.uid === user.uid ? profileState.data : null
 
   const value = useMemo(
     () => ({

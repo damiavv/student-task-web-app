@@ -26,6 +26,8 @@ export default function Dashboard() {
   const thisWeek = tasks.filter(
     (t) => !t.completed && t.dueDate && t.dueDate > endOfDay(now) && t.dueDate <= endOfWeek(now),
   )
+  // Open tasks due after this week, then ones with no due date (already sorted by due date).
+  const later = tasks.filter((t) => !t.completed && (!t.dueDate || t.dueDate > endOfWeek(now)))
   const weekStart = startOfWeek(now)
   const doneThisWeek = tasks.filter((t) => t.completedAt && t.completedAt >= weekStart).length
   const pct = total ? (completed / total) * 100 : 0
@@ -39,9 +41,10 @@ export default function Dashboard() {
             {formatWeekday(now)}, {formatDate(now, { month: 'long' })}
           </p>
           <h1 className="mt-1 text-3xl leading-tight font-semibold text-fg md:text-4xl">
-            Hi, {firstName}. <em className="emph">{greetingFor(now).toLowerCase()}.</em>
+            Hi, <em className="emph">{firstName}</em>.
           </h1>
           <p className="mt-2 text-fg-muted">
+            {greetingFor(now)}.{' '}
             {loading
               ? 'Gathering your tasks…'
               : pending === 0
@@ -49,7 +52,7 @@ export default function Dashboard() {
                 : `You have ${pending} open task${pending === 1 ? '' : 's'}${overdue.length ? `, ${overdue.length} overdue` : ''}.`}
           </p>
         </div>
-        <Button onClick={() => openNew()} className="hidden md:inline-flex">
+        <Button onClick={() => openNew()} className="max-md:hidden">
           <Plus className="size-4" aria-hidden /> New task
         </Button>
       </div>
@@ -152,6 +155,26 @@ export default function Dashboard() {
               </EmptyState>
             )}
           </section>
+
+          {later.length > 0 && (
+            <section aria-labelledby="later-h">
+              <SectionTitle
+                count={later.length}
+                action={
+                  later.length > 5 && (
+                    <Link to="/app/tasks" className="min-h-11 content-center text-sm font-semibold text-accent hover:underline">
+                      See all {later.length}
+                    </Link>
+                  )
+                }
+              >
+                <span id="later-h" className="flex items-center gap-2">
+                  <Layers className="size-5 text-accent" aria-hidden /> Later
+                </span>
+              </SectionTitle>
+              <TaskList tasks={later.slice(0, 5)} now={now} />
+            </section>
+          )}
 
           {subjects.length > 0 && (
             <section aria-labelledby="subjects-h">

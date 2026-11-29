@@ -1,7 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { api } from '../lib/api'
 import { BREAK_MINUTES, FOCUS_MINUTES } from '../lib/constants'
-import { useAuth } from './AuthContext'
 import { useToast } from './ToastContext'
 
 const FocusContext = createContext(null)
@@ -19,9 +18,9 @@ function notify(title, body) {
   }
 }
 
-/** Pomodoro timer (25 min focus / 5 min break). Finished focus sessions call logStudySession. */
+/** Lives inside the signed-in app, so it resets automatically on logout.
+ * Pomodoro timer (25 min focus / 5 min break). Finished focus sessions call logStudySession. */
 export function FocusProvider({ children }) {
-  const { user } = useAuth()
   const toast = useToast()
   const [timer, setTimer] = useState(IDLE)
   const [now, setNow] = useState(() => Date.now())
@@ -36,11 +35,6 @@ export function FocusProvider({ children }) {
     const id = setInterval(() => setNow(Date.now()), 500)
     return () => clearInterval(id)
   }, [running])
-
-  // Reset when the user signs out.
-  useEffect(() => {
-    if (!user) setTimer(IDLE)
-  }, [user])
 
   const log = useCallback(
     async (minutes, taskId) => {

@@ -3,6 +3,13 @@
   "plugins": ["react", "oxc"],
   "rules": {
     "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
+    "react/no-danger": "error",
+    "react/only-export-components": [
+      "warn",
+      {
+        "allowConstantExport": true,
+        "allowExportNames": ["useAuth", "useTheme", "useToast", "useTasksContext", "useTaskSheet", "useFocus", "useToggleTask", "formatClock", "cn", "FullPageLoader"]
+      }
+    ]
   }
 }

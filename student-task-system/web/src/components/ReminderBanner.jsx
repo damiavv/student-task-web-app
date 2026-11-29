@@ -42,7 +42,7 @@ export function ReminderBanner({ tasks, now }) {
         </p>
       </div>
       {reminders.supported && !reminders.enabled && reminders.permission !== 'denied' && (
-        <Button variant="secondary" size="sm" onClick={reminders.enable} className="hidden sm:inline-flex">
+        <Button variant="secondary" size="sm" onClick={reminders.enable} className="max-sm:hidden">
           Enable reminders
         </Button>
       )}

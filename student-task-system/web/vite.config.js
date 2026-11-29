@@ -6,6 +6,8 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: { port: 5173, strictPort: true },
   build: {
+    // The Firebase SDK alone is ~580 kB (175 kB gzipped); it is split into its own cached chunk.
+    chunkSizeWarningLimit: 700,
     rolldownOptions: {
       output: {
         // Firebase is large; keep it in its own long-cached chunk.

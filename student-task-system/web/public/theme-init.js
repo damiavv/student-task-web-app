@@ -3,5 +3,7 @@
     var mode = localStorage.getItem('theme') || 'system';
     var dark = mode === 'dark' || (mode === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
     if (dark) document.documentElement.classList.add('dark');
-  } catch (e) {}
+  } catch {
+    /* storage blocked: fall back to light */
+  }
 })();
