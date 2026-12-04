@@ -41,7 +41,7 @@ validates the input and confirms the caller owns the task.
 | Database | Cloud Firestore, `asia-southeast2` (Jakarta) |
 | Backend | Cloud Functions 2nd gen, callable (`onCall`), Node 24, zod validation, `asia-southeast2` |
 | Hosting | Firebase Hosting, with security headers and CSP |
-| Abuse protection | App Check (reCAPTCHA v3) and per-user rate limits |
+| Abuse protection | App Check (reCAPTCHA Enterprise) and per-user rate limits |
 | Tests | Vitest, `@firebase/rules-unit-testing`, Firebase Emulator Suite |
 
 ## Project structure
@@ -117,7 +117,7 @@ Copy `web/.env.example` to `web/.env` (git-ignored) before building for producti
 | Variable | Purpose |
 |---|---|
 | `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID` | Firebase web config (Console → Project settings → Your apps). Public by design, but kept out of git anyway. |
-| `VITE_RECAPTCHA_SITE_KEY` | reCAPTCHA v3 site key for App Check. |
+| `VITE_RECAPTCHA_SITE_KEY` | reCAPTCHA Enterprise site key for App Check. |
 | `VITE_APPCHECK_DEBUG_TOKEN` | Optional. A registered debug token for running `npm run dev` against the live project. |
 | `VITE_USE_EMULATORS` | `true` (default) uses the emulators in dev. Set it to `false` to run dev against the live project. |
 
@@ -128,8 +128,14 @@ Never create or commit service-account keys. `.gitignore` blocks `.env*` (except
 One-time console setup:
 
 1. **Authentication → Sign-in method:** enable *Email/Password*. Under *Settings → Password policy*, require at least 8 characters, including a letter and a number.
-2. **App Check:** register the web app with **reCAPTCHA v3** and put the site key in `VITE_RECAPTCHA_SITE_KEY`.
-   Every function sets `enforceAppCheck: true` in production, so register App Check **before** deploying the functions, or every call will be rejected.
+2. **App Check** (reCAPTCHA Enterprise, which Firebase now uses instead of classic reCAPTCHA v3):
+   1. In Google Cloud Console, open **reCAPTCHA** (under Security / Fraud Defense) for this project. Enable the API if asked.
+   2. Create a **website** key, score-based, with no checkbox challenge. Add the domains `task-planner-aa0f2.web.app`, `task-planner-aa0f2.firebaseapp.com` and `localhost`.
+   3. Put the key ID (the site key) in `VITE_RECAPTCHA_SITE_KEY` in `web/.env`.
+   4. In Firebase Console → **App Check** → **Apps**, choose **reCAPTCHA Enterprise** for the web app and paste the same site key. No secret key is needed.
+   5. Leave App Check enforcement for Firestore and Auth off. The Cloud Functions enforce it in code (`enforceAppCheck: true`).
+
+   Register App Check **before** deploying the functions, or every call will be rejected.
 3. Create `web/.env` from `web/.env.example`.
 
 Then deploy:
@@ -195,7 +201,7 @@ Hosting builds the web app first (`predeploy`) and serves `web/dist`. The functi
 | | Errors return safe messages only; details are logged server-side with `logger.error` | `secureCall()` |
 | | Security Rules: read own tasks and profile only, all client writes denied, everything else (incl. `rateLimits`) denied | `firestore.rules` |
 | | Rules tests (14) and functions tests (16) run against the emulators | `tests/` |
-| | App Check (reCAPTCHA v3) enforced on every function in production | `web/src/firebase.js`, `CALLABLE_OPTIONS` |
+| | App Check (reCAPTCHA Enterprise) enforced on every function in production | `web/src/firebase.js`, `CALLABLE_OPTIONS` |
 | | No XSS: user text is rendered only as React text, with no `dangerouslySetInnerHTML` (blocked by a lint rule) and no auto-linking | `web/.oxlintrc.json` |
 | | Hosting headers: strict CSP (`default-src 'self'`, no `unsafe-eval`, `frame-ancestors 'none'`, `object-src 'none'`), HSTS, `nosniff`, Referrer-Policy, Permissions-Policy | `firebase.json` |
 | | Fonts self-hosted, so the CSP needs no Google Fonts CDN; the theme script is an external file, so there is no inline script | `web/src/main.jsx`, `web/public/theme-init.js` |
